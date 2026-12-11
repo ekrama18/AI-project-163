@@ -1,8 +1,7 @@
 """
 Name: Jin Dai
 Description of the program:
-This program is to test functionality of the program in analyze_question3_data.py.
-"""
+Tests the summary functions in analyze_question3_data.py."""
 import unittest
 
 import pandas as pd
