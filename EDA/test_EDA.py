@@ -1,8 +1,8 @@
-from ast import Tuple
+from typing import Tuple
 
 import pandas as pd
 
-import EDA_summary as EDA
+from EDA import EDA_summary as EDA
 
 from Question_1 import question1
 
@@ -42,7 +42,7 @@ def test_summarize_categorical(file_path: str, column: str,
 
 def test_cleaned_survey() -> None:
     """Verify that renaming preserves survey responses and fixes Q1 labels."""
-    original = pd.read_csv("responses.csv", low_memory=False)
+    original = pd.read_csv(EDA/"responses.csv", low_memory=False)
     cleaned = pd.read_csv("cleaned_survey.csv", low_memory=False)
 
     assert "survey_language" in cleaned.columns
