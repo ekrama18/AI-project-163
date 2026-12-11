@@ -23,7 +23,7 @@ def get_data(dataset: int) -> pd.DataFrame:
 def correlation_analysis(data: pd.DataFrame, col1: str, col2: str) -> float:
     if col1 not in data.columns or col2 not in data.columns:
         raise ValueError(
-            f"One or both columns '{col1}' and '{col2}' do not exist in the dataset."
+            "One or both columns do not exist in the dataset."
         )
 
     pair = data[[col1, col2]].dropna()
@@ -33,13 +33,15 @@ def correlation_analysis(data: pd.DataFrame, col1: str, col2: str) -> float:
     return p_value
 
 
-def anova_analysis(data: pd.DataFrame, dependent_var: str, independent_var: str) -> float:
-    if dependent_var not in data.columns or independent_var not in data.columns:
+def anova_analysis(data: pd.DataFrame, dependent_var: str,
+                   ind_var: str) -> float:
+    if dependent_var not in data.columns or ind_var not in data.columns:
         raise ValueError(
-            f"One or both columns '{dependent_var}' and '{independent_var}' do not exist in the dataset."
+            "One or both columns do not exist in the dataset."
         )
 
-    groups = [group[dependent_var].dropna().values for name, group in data.groupby(independent_var)]
+    groups = [group[dependent_var].dropna().values for name,
+              group in data.groupby(ind_var)]
     f_statistic, p_value = stats.f_oneway(*groups)
     return p_value
 
@@ -65,21 +67,79 @@ def main():
         'Burnout_Risk_Level',
         'gender'
     ]
+    sns.set_theme(style='whitegrid', context='talk')
 
-    graph_1 = sns.catplot(
+    # Create one figure with four subplots
+    fig, axes = plt.subplots(2, 2, figsize=(18, 14))
+
+    # Graph 1: AI Usage vs Major Category
+    sns.barplot(
         x='Major_Category',
         y='Weekly_GenAI_Hours',
         data=data[1],
-        kind='bar',
         hue='Major_Category',
-        height=6,
-        aspect=1.5
+        ax=axes[0, 0],
+        legend=False
     )
-    graph_1.fig.subplots_adjust(top=0.88)
-    graph_1.fig.suptitle('AI Usage Time vs Major Category', fontsize=16)
-    graph_1.set_xlabels('Major Category')
-    graph_1.set_ylabels('AI Usage Time (minutes)')
-    graph_1.figure.savefig('Question_2/images/ai_usage_vs_major.png')
+    axes[0, 0].set_title('AI Usage Time vs Major Category', fontsize=14)
+    axes[0, 0].set_xlabel('Major Category')
+    axes[0, 0].set_ylabel('AI Usage Time (hours)')
+    axes[0, 0].tick_params(axis='x', rotation=45)
+
+    # Graph 2: AI Usage vs Burnout Risk Level
+    sns.barplot(
+        x='Burnout_Risk_Level',
+        y='Weekly_GenAI_Hours',
+        data=data[1],
+        hue='Burnout_Risk_Level',
+        order=['Low', 'Medium', 'High'],
+        ax=axes[0, 1],
+        legend=False
+    )
+    axes[0, 1].set_title('AI Usage Time vs Burnout Risk Level', fontsize=14)
+    axes[0, 1].set_xlabel('Burnout Risk Level')
+    axes[0, 1].set_ylabel('AI Usage Time (hours)')
+
+    # Graph 3: Traditional Study Hours vs Weekly GenAI Use
+    sns.regplot(
+        x='Weekly_GenAI_Hours',
+        y='Traditional_Study_Hours',
+        data=data[1],
+        x_jitter=0.2,
+        scatter_kws={'alpha': 0.3, 's': 25},
+        line_kws={'color': 'crimson', 'linewidth': 2},
+        ax=axes[1, 0]
+    )
+    axes[1, 0].set_title('Traditional Study Hours vs Weekly GenAI Use',
+                         fontsize=14)
+    axes[1, 0].set_xlabel('Weekly GenAI Hours')
+    axes[1, 0].set_ylabel('Traditional Study Hours')
+
+    # Graph 4: Anxiety Level vs Weekly GenAI Use
+    sns.regplot(
+        x='Weekly_GenAI_Hours',
+        y='Anxiety_Level_During_Exams',
+        data=data[1],
+        x_jitter=0.2,
+        scatter_kws={'alpha': 0.3, 's': 25},
+        line_kws={'color': 'crimson', 'linewidth': 2},
+        ax=axes[1, 1]
+    )
+    axes[1, 1].set_title('Anxiety Level During Exams vs Weekly GenAI Use',
+                         fontsize=14)
+    axes[1, 1].set_xlabel('Weekly GenAI Hours')
+    axes[1, 1].set_ylabel('Anxiety Level During Exams')
+
+    # Adjust spacing between graphs
+    fig.suptitle('AI Usage and Student Factors', fontsize=20, y=1.02)
+    fig.tight_layout()
+
+    # Save all four graphs as one image
+    fig.savefig(
+        'Question_2/images/ai_usage_combined.png',
+        dpi=300,
+        bbox_inches='tight'
+    )
 
     graph_2 = sns.catplot(
         x='social_media_hours',
@@ -91,67 +151,12 @@ def main():
     )
     graph_2.fig.subplots_adjust(top=0.88)
     graph_2.fig.suptitle(
-    'AI-Generated Content vs Social Media Hours',
-    fontsize=16
-    )
+                         'AI-Generated Content vs Social Media Hours',
+                         fontsize=16)
     graph_2.set_xlabels('Social Media Hours')
     graph_2.set_ylabels('AI Generated Content Percentage')
     graph_2.set_xticklabels(rotation=90)
     graph_2.figure.savefig('Question_2/images/ai_usage_vs_social_media.png')
-
-    graph_3 = sns.catplot(
-            x='Burnout_Risk_Level',
-            y='Weekly_GenAI_Hours',
-            data=data[1],
-            kind='bar',
-            hue='Burnout_Risk_Level',
-            height=6,
-            aspect=1.5,
-            order = ['Low', 'Medium', 'High']
-        )
-    graph_3.fig.subplots_adjust(top=0.88)
-    graph_3.fig.suptitle('AI Usage Time vs Burnout Risk Level', fontsize=16)
-    graph_3.set_xlabels('Burnout Risk Level')
-    graph_3.set_ylabels('AI Usage Time (minutes)')
-    graph_3.figure.savefig('Question_2/images/ai_usage_vs_burnout.png')
-
-    sns.set_theme(style='whitegrid', context='talk')
-
-    fig, ax = plt.subplots(figsize=(10, 6))
-    sns.regplot(
-        x = 'Weekly_GenAI_Hours',
-        y='Traditional_Study_Hours',
-        data=data[1],
-        x_jitter=0.2,
-        scatter_kws={'alpha': 0.3, 's': 25},
-        line_kws={'color': 'crimson', 'linewidth': 2},
-        ax=ax
-    )
-    ax.set_title('Traditional Study Hours vs. Weekly GenAI Use', fontsize=16, pad=12)
-    ax.set_xlabel('Weekly GenAI Hours')
-    ax.set_ylabel('Traditional Study Hours')
-    sns.despine()
-    fig.tight_layout()
-    fig.savefig('Question_2/images/ai_usage_vs_traditional_study.png', dpi=300, bbox_inches='tight')
-    plt.close(fig)
-
-    fig, ax = plt.subplots(figsize=(10, 6))
-    sns.regplot(
-        x = 'Weekly_GenAI_Hours',
-        y='Anxiety_Level_During_Exams',
-        data=data[1],
-        x_jitter=0.2,
-        scatter_kws={'alpha': 0.3, 's': 25},
-        line_kws={'color': 'crimson', 'linewidth': 2},
-        ax=ax
-    )
-    ax.set_title('Anxiety Level During Exams vs. Weekly GenAI Use', fontsize=16, pad=12)
-    ax.set_xlabel('Weekly GenAI Hours')
-    ax.set_ylabel('Anxiety Level During Exams')
-    sns.despine()
-    fig.tight_layout()
-    fig.savefig('Question_2/images/ai_usage_vs_anxiety.png', dpi=300, bbox_inches='tight')
-    plt.close(fig)
 
     for i in numerical_columns[:5]:
         print(f"Correlation p-value between {i} and ai_usage_time_minutes:")
@@ -162,10 +167,8 @@ def main():
     for i in categorical_columns[:3]:
         print(f"ANOVA between {i} and Weekly_GenAI_Hours:")
         print(str(anova_analysis(data[1], 'Weekly_GenAI_Hours', i)))
-    print(f"ANOVA between gender and ai_usage_time_minutes:")
+    print("ANOVA between gender and ai_usage_time_minutes:")
     print(str(anova_analysis(data[0], 'ai_usage_time_minutes', 'gender')))
-
-    
 
 
 if __name__ == "__main__":

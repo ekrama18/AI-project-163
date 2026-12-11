@@ -6,13 +6,12 @@ import EDA_summary as EDA
 import question1
 
 
-
-def test_get_size(file_path: str, expected_shape: Tuple[int, int]):
+def test_get_size(file_path: str, expected_shape: Tuple[int, int]) -> None:
     data = pd.read_csv(file_path)
     assert EDA.get_size(data) == expected_shape
 
 
-def test_contains_NaN(file_path: str, expected_result: bool):
+def test_contains_NaN(file_path: str, expected_result: bool) -> None:
     data = pd.read_csv(file_path)
     assert EDA.contains_NaN(data) == expected_result
 
@@ -20,28 +19,28 @@ def test_contains_NaN(file_path: str, expected_result: bool):
 def test_percentage_of_NaN(
     file_path: str,
     expected_percentage: float
-):
+) -> None:
     data = pd.read_csv(file_path)
     assert (
         abs(EDA.percentage_of_NaN(data) - expected_percentage) < 1e-2
     )
 
 
-def test_summarize_numerical( file_path: str, column: str,
+def test_summarize_numerical(file_path: str, column: str,
                              expected_summary: list
-                             ):
+                             ) -> None:
     data = pd.read_csv(file_path)
     assert EDA.summarize_numerical(data, column) == expected_summary
 
 
-def test_summarize_categorical(file_path: str, column: str, 
+def test_summarize_categorical(file_path: str, column: str,
                                expected_summary: list
-                               ):
+                               ) -> None:
     data = pd.read_csv(file_path)
     assert EDA.summarize_categorical(data, column) == expected_summary
 
 
-def test_cleaned_survey():
+def test_cleaned_survey() -> None:
     """Verify that renaming preserves survey responses and fixes Q1 labels."""
     original = pd.read_csv("responses.csv", low_memory=False)
     cleaned = pd.read_csv("cleaned_survey.csv", low_memory=False)
@@ -120,6 +119,7 @@ def main():
     )
 
     test_cleaned_survey()
+
 
 if __name__ == "__main__":
     main()

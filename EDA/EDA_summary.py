@@ -1,6 +1,4 @@
 from typing import Tuple
-
-import matplotlib.pyplot as plt
 import pandas as pd
 
 
@@ -120,13 +118,13 @@ def main():
     for i in numerical_columns:
         for j in data:
             if i in j.columns:
-                print(f"Summary statistics for " + i + ":")
+                print("Summary statistics for " + i + ":")
                 print(str(summarize_numerical(j, i)))
 
     for i in categorical_columns:
         for j in data:
             if i in j.columns:
-                print(f"Summary statistics for " + i + ":")
+                print("Summary statistics for " + i + ":")
                 print(str(summarize_categorical(j, i)))
 
 
