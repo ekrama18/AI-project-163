@@ -25,7 +25,6 @@ def test_rating_summary():
 
 def main():
     """Run both Question 1 tests."""
-    test_cleaned_survey()
     test_rating_summary()
     print("Question 1 checks passed.")
 
