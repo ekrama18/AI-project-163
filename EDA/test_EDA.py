@@ -3,8 +3,8 @@ from ast import Tuple
 import pandas as pd
 
 import EDA_summary as EDA
-import question1
 
+from Question_1 import question1
 
 def test_get_size(file_path: str, expected_shape: Tuple[int, int]) -> None:
     data = pd.read_csv(file_path)
